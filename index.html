@@ -1,0 +1,433 @@
+<!DOCTYPE html>
+<html lang="id" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Portfolio | Don Augusto Primo</title>
+    <!-- Tailwind CSS via CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Orbitron untuk kesan futuristik, Inter untuk body -->
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700&family=Inter:wght@300;400;600&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #000000;
+            color: #ffffff;
+            overflow-x: hidden;
+        }
+        .font-cyber {
+            font-family: 'Orbitron', sans-serif;
+        }
+        .text-glow-red {
+            text-shadow: 0 0 15px #ff0000, 0 0 30px rgba(255, 0, 0, 0.5);
+        }
+        .bg-dark-mesh {
+            background-color: #000000;
+            background-image: radial-gradient(circle at 50% 50%, #1a0000 0%, #000000 100%);
+        }
+        .cyber-card {
+            background: rgba(10, 0, 0, 0.8);
+            border: 1px solid #330000;
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            backdrop-filter: blur(5px);
+        }
+        .cyber-card:hover {
+            border-color: #ff0000;
+            box-shadow: 0 0 20px rgba(255, 0, 0, 0.2);
+            transform: translateY(-8px) scale(1.02);
+        }
+        .btn-red {
+            background: #cc0000;
+            box-shadow: 0 0 15px rgba(204, 0, 0, 0.4);
+            transition: all 0.3s ease;
+        }
+        .btn-red:hover {
+            background: #ff0000;
+            box-shadow: 0 0 25px rgba(255, 0, 0, 0.6);
+            transform: scale(1.05);
+        }
+        /* Custom scrollbar */
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #000000;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #ff0000;
+        }
+        @keyframes scanline {
+            0% { transform: translateY(-100%); }
+            100% { transform: translateY(100%); }
+        }
+        .scanline {
+            width: 100%;
+            height: 2px;
+            background: rgba(255, 0, 0, 0.1);
+            position: fixed;
+            top: 0;
+            left: 0;
+            animation: scanline 8s linear infinite;
+            z-index: 60;
+            pointer-events: none;
+        }
+        #canvas-bg {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 0;
+            pointer-events: none;
+        }
+
+        /* Floating Animations */
+        @keyframes float {
+            0% { transform: translateY(0px) rotate(0deg); }
+            50% { transform: translateY(-30px) rotate(5deg); }
+            100% { transform: translateY(0px) rotate(0deg); }
+        }
+        @keyframes float-alt {
+            0% { transform: translateY(0px) translateX(0px) rotate(0deg); }
+            50% { transform: translateY(-20px) translateX(15px) rotate(-10deg); }
+            100% { transform: translateY(0px) translateX(0px) rotate(0deg); }
+        }
+        .floating-ship {
+            animation: float 8s ease-in-out infinite;
+        }
+        .floating-astronaut {
+            animation: float-alt 10s ease-in-out infinite;
+        }
+    </style>
+</head>
+<body class="bg-dark-mesh">
+
+    <!-- Efek Scanline -->
+    <div class="scanline"></div>
+
+    <!-- Canvas untuk Bintang Jatuh -->
+    <canvas id="canvas-bg"></canvas>
+
+    <!-- Navigasi -->
+    <nav class="fixed top-0 w-full z-50 bg-black/90 backdrop-blur-xl border-b border-red-950">
+        <div class="max-w-6xl mx-auto px-6 py-4 flex justify-between items-center">
+            <!-- Logo -->
+            <div class="text-red-600 font-cyber font-bold text-2xl tracking-tighter hover:text-red-500 transition-colors cursor-pointer">
+                CYBER<span class="text-white">DEV_</span>
+            </div>
+            
+            <!-- Link Navigasi & Kontak -->
+            <div class="hidden md:flex items-center space-x-10 text-xs font-cyber uppercase tracking-[0.2em] text-gray-400">
+                <a href="#hero" class="hover:text-red-500 transition relative group">Tentang<span class="absolute -bottom-1 left-0 w-0 h-0.5 bg-red-600 transition-all group-hover:w-full"></span></a>
+                <a href="#skills" class="hover:text-red-500 transition relative group">Skill<span class="absolute -bottom-1 left-0 w-0 h-0.5 bg-red-600 transition-all group-hover:w-full"></span></a>
+                <a href="#blog" class="hover:text-red-500 transition relative group">Blog<span class="absolute -bottom-1 left-0 w-0 h-0.5 bg-red-600 transition-all group-hover:w-full"></span></a>
+                <a href="#project" class="hover:text-red-500 transition relative group">Project<span class="absolute -bottom-1 left-0 w-0 h-0.5 bg-red-600 transition-all group-hover:w-full"></span></a>
+                
+                <!-- Tombol Kontak (Instagram) -->
+                <a href="https://www.instagram.com/escapenohesi/" target="_blank" class="px-4 py-2 border border-red-600 text-red-500 hover:bg-red-600 hover:text-white transition-all duration-300 rounded-sm flex items-center gap-2">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2" width="20" height="20" rx="5" ry="5"></rect><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"></path><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"></line></svg>
+                    INSTAGRAM_
+                </a>
+            </div>
+
+            <!-- Mobile Menu Icon -->
+            <button class="md:hidden text-red-600">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16m-7 6h7" />
+                </svg>
+            </button>
+        </div>
+    </nav>
+
+    <div class="relative z-10">
+        <!-- Section 1: Hero -->
+        <section id="hero" class="min-h-screen pt-24 flex flex-col justify-center items-center px-6 relative overflow-hidden">
+            
+            <!-- Elemen Background Spaceship -->
+            <div class="absolute top-32 right-[10%] w-48 h-auto floating-ship opacity-30 select-none pointer-events-none hidden lg:block">
+                <svg viewBox="0 0 200 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M180 50C180 65 150 85 100 85C50 85 20 65 20 50C20 35 50 15 100 15C150 15 180 35 180 50Z" stroke="#ff0000" stroke-width="2" />
+                    <path d="M70 20C70 10 130 10 130 20" stroke="#ff0000" stroke-width="2" />
+                    <circle cx="100" cy="50" r="10" fill="#ff0000" class="animate-pulse" />
+                    <line x1="40" y1="75" x2="60" y2="95" stroke="#ff0000" stroke-width="1" />
+                    <line x1="160" y1="75" x2="140" y2="95" stroke="#ff0000" stroke-width="1" />
+                </svg>
+            </div>
+
+            <!-- Elemen Background Astronot -->
+            <div class="absolute bottom-40 left-[10%] w-32 h-auto floating-astronaut opacity-20 select-none pointer-events-none hidden lg:block">
+                <svg viewBox="0 0 100 150" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <!-- Helm -->
+                    <rect x="30" y="20" width="40" height="35" rx="15" stroke="#ff0000" stroke-width="2" />
+                    <rect x="35" y="25" width="30" height="15" rx="5" fill="#ff0000" fill-opacity="0.3" />
+                    <!-- Badan -->
+                    <rect x="25" y="55" width="50" height="60" rx="5" stroke="#ff0000" stroke-width="2" />
+                    <!-- Tangan -->
+                    <path d="M25 65L10 85" stroke="#ff0000" stroke-width="2" stroke-linecap="round" />
+                    <path d="M75 65L90 85" stroke="#ff0000" stroke-width="2" stroke-linecap="round" />
+                    <!-- Kaki -->
+                    <path d="M35 115L30 140" stroke="#ff0000" stroke-width="2" stroke-linecap="round" />
+                    <path d="M65 115L70 140" stroke="#ff0000" stroke-width="2" stroke-linecap="round" />
+                </svg>
+            </div>
+
+            <!-- Efek Glow Intens -->
+            <div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[500px] h-[500px] bg-red-900/10 rounded-full blur-[150px]"></div>
+            
+            <div class="text-center z-10 max-w-4xl">
+                <div class="mb-6 inline-flex items-center gap-2 px-4 py-1.5 border border-red-600/30 rounded-full bg-red-950/20 text-red-500 text-[10px] font-cyber tracking-[0.3em] uppercase">
+                    <span class="w-2 h-2 bg-red-600 rounded-full animate-ping"></span>
+                    System Status: Online
+                </div>
+                <h1 class="text-6xl md:text-8xl font-cyber font-bold mb-8 leading-tight">
+                    <span class="text-red-600 text-glow-red italic">DON AUGUSTO PRIMO_</span>
+                </h1>
+                <p class="text-lg md:text-2xl text-gray-300 font-light leading-relaxed mb-10 max-w-2xl mx-auto">
+                    Baru lulus dari <span class="text-red-500 font-semibold">SMK Cyber Media Jakarta</span>. Ahli di infrastruktur jaringan & hobi nulis baris kode futuristik.
+                </p>
+                <div class="flex flex-col sm:flex-row gap-6 justify-center">
+                    <a href="#project" class="btn-red px-10 py-4 text-white font-cyber text-sm rounded-sm tracking-widest uppercase">
+                        Buka Arsip Project
+                    </a>
+                    <a href="#skills" class="px-10 py-4 border border-red-600 text-red-600 font-cyber text-sm rounded-sm tracking-widest uppercase hover:bg-red-600 hover:text-white transition-all">
+                        Data Skill
+                    </a>
+                </div>
+            </div>
+        </section>
+
+        <!-- Section 2: Skills -->
+        <section id="skills" class="py-32 px-6 border-y border-red-950 bg-black/60">
+            <div class="max-w-6xl mx-auto">
+                <div class="mb-20 text-center">
+                    <h2 class="text-4xl md:text-5xl font-cyber font-bold mb-4 tracking-tighter uppercase">Amunisi_Perang</h2>
+                    <div class="h-1 w-32 bg-red-600 mx-auto"></div>
+                </div>
+                
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-10">
+                    <div class="cyber-card p-10 rounded-sm">
+                        <div class="text-red-600 mb-8">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-12 w-12" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M9 3v2m6-2v2M9 19v2m6-2v2M5 9H3m2 6H3m18-6h-2m2 6h-2M7 19h10a2 2 0 002-2V7a2 2 0 00-2-2H7a2 2 0 00-2 2v10a2 2 0 002 2zM9 9h6v6H9V9z" />
+                            </svg>
+                        </div>
+                        <h3 class="text-2xl font-cyber font-bold mb-4 text-red-500">CISCO</h3>
+                        <p class="text-gray-400 leading-relaxed">Routing, switching, dan manajemen jaringan skala besar? Gue udah khatam konsepnya.</p>
+                    </div>
+
+                    <div class="cyber-card p-10 rounded-sm">
+                        <div class="text-red-600 mb-8">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-12 w-12" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M8.111 16.404a5.5 5.5 0 017.778 0M12 20h.01m-7.08-7.071c3.904-3.905 10.236-3.905 14.141 0M1.394 9.393c5.857-5.857 15.355-5.857 21.213 0" />
+                            </svg>
+                        </div>
+                        <h3 class="text-2xl font-cyber font-bold mb-4 text-red-500">MIKROTIK</h3>
+                        <p class="text-gray-400 leading-relaxed">Dari setting dasar sampe firewall yang ketat, Mikrotik udah jadi makanan sehari-hari.</p>
+                    </div>
+
+                    <div class="cyber-card p-10 rounded-sm">
+                        <div class="text-red-600 mb-8">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-12 w-12" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4" />
+                            </svg>
+                        </div>
+                        <h3 class="text-2xl font-cyber font-bold mb-4 text-red-500">HTML & CSS</h3>
+                        <p class="text-gray-400 leading-relaxed">Bikin tampilan web yang tajam dan responsif pake modern framework kayak Tailwind.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Section 3: Blog -->
+        <section id="blog" class="py-32 px-6 bg-black/40">
+            <div class="max-w-6xl mx-auto">
+                <div class="flex justify-between items-end mb-16">
+                    <div>
+                        <h2 class="text-4xl font-cyber font-bold tracking-tight">LOG_TRANSMISI</h2>
+                        <p class="text-red-700 font-cyber text-xs mt-2 uppercase tracking-[0.4em]">Update data terbaru</p>
+                    </div>
+                    <a href="#" class="text-white hover:text-red-500 font-cyber text-xs border-b border-red-600 pb-1 transition-all uppercase">Archive All</a>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-10">
+                    <article class="cyber-card group flex flex-col md:flex-row p-4 rounded-sm gap-6">
+                        <div class="md:w-32 md:h-32 bg-red-600 flex items-center justify-center font-cyber text-black font-bold text-2xl flex-shrink-0">
+                            LOG_01
+                        </div>
+                        <div class="flex flex-col justify-center">
+                            <div class="text-red-600 text-[10px] font-cyber mb-1 italic">FEBRUARY 2024</div>
+                            <h4 class="text-xl font-bold mb-2 group-hover:text-red-500 transition-colors text-white">Setup Jaringan Anti-Tumbang</h4>
+                            <p class="text-gray-500 text-sm">Gimana cara gue handle server sekolah biar tetep stabil...</p>
+                        </div>
+                    </article>
+
+                    <article class="cyber-card group flex flex-col md:flex-row p-4 rounded-sm gap-6">
+                        <div class="md:w-32 md:h-32 bg-red-600 flex items-center justify-center font-cyber text-black font-bold text-2xl flex-shrink-0">
+                            LOG_02
+                        </div>
+                        <div class="flex flex-col justify-center">
+                            <div class="text-red-600 text-[10px] font-cyber mb-1 italic">JANUARY 2024</div>
+                            <h4 class="text-xl font-bold mb-2 group-hover:text-red-500 transition-colors text-white">Belajar Coding Itu Seru</h4>
+                            <p class="text-gray-500 text-sm">Tips buat lo yang baru lulus SMK dan mau terjun ke dev...</p>
+                        </div>
+                    </article>
+                </div>
+            </div>
+        </section>
+
+        <!-- Section 4: Projects -->
+        <section id="project" class="py-32 px-6 bg-black/60 border-t border-red-950">
+            <div class="max-w-6xl mx-auto">
+                <div class="text-center mb-20">
+                    <h2 class="text-4xl md:text-5xl font-cyber font-bold uppercase italic">Master_Project</h2>
+                    <p class="text-gray-500 mt-2 font-cyber tracking-widest text-[10px]">// Compiled Successfully</p>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+                    <div class="cyber-card overflow-hidden group">
+                        <div class="h-56 bg-gradient-to-t from-red-900/40 to-black p-8 flex items-center justify-center relative">
+                            <div class="text-red-600 opacity-20 group-hover:opacity-100 transition-opacity">
+                                <svg xmlns="http://www.w3.org/2000/svg" class="h-20 w-20" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1" d="M12 11c0 3.517-1.009 6.799-2.753 9.571m-3.44-2.04l.054-.09A10.003 10.003 0 0012 21a10.003 10.003 0 008.14-4.562l.054.09c1.744-2.772 2.753-6.054 2.753-9.571 0-5.523-4.477-10-10-10S2 4.477 2 10c0 3.517 1.009 6.799 2.753 9.571m3.44-2.04A10.003 10.003 0 0110 20a10.003 10.003 0 01-2.207-1.042" />
+                                </svg>
+                            </div>
+                        </div>
+                        <div class="p-8 border-t border-red-950">
+                            <h4 class="text-xl font-bold mb-2 text-white">Net_Sentinel</h4>
+                            <p class="text-gray-500 text-sm mb-4 italic">Alat monitoring jaringan otomatis.</p>
+                            <div class="flex gap-3">
+                                <span class="text-[9px] font-cyber px-2 py-1 bg-red-600/10 text-red-500 border border-red-600/30">PYTHON</span>
+                                <span class="text-[9px] font-cyber px-2 py-1 bg-red-600/10 text-red-500 border border-red-600/30">CISCO</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="cyber-card overflow-hidden group">
+                        <div class="h-56 bg-gradient-to-t from-red-900/40 to-black p-8 flex items-center justify-center relative">
+                            <div class="text-red-600 opacity-20 group-hover:opacity-100 transition-opacity">
+                                <svg xmlns="http://www.w3.org/2000/svg" class="h-20 w-20" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10" />
+                                </svg>
+                            </div>
+                        </div>
+                        <div class="p-8 border-t border-red-950">
+                            <h4 class="text-xl font-bold mb-2 text-white">Media_Storage</h4>
+                            <p class="text-gray-500 text-sm mb-4 italic">Sistem inventaris cloud perpustakaan.</p>
+                            <div class="flex gap-3">
+                                <span class="text-[9px] font-cyber px-2 py-1 bg-red-600/10 text-red-500 border border-red-600/30">HTML5</span>
+                                <span class="text-[9px] font-cyber px-2 py-1 bg-red-600/10 text-red-500 border border-red-600/30">SQL</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="cyber-card overflow-hidden group">
+                        <div class="h-56 bg-gradient-to-t from-red-900/40 to-black p-8 flex items-center justify-center relative">
+                            <div class="text-red-600 opacity-20 group-hover:opacity-100 transition-opacity">
+                                <svg xmlns="http://www.w3.org/2000/svg" class="h-20 w-20" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1" d="M13 10V3L4 14h7v7l9-11h-7z" />
+                                </svg>
+                            </div>
+                        </div>
+                        <div class="p-8 border-t border-red-950">
+                            <h4 class="text-xl font-bold mb-2 text-white">Turbo_Hotspot</h4>
+                            <p class="text-gray-500 text-sm mb-4 italic">Manajemen bandwidth Mikrotik super cepat.</p>
+                            <div class="flex gap-3">
+                                <span class="text-[9px] font-cyber px-2 py-1 bg-red-600/10 text-red-500 border border-red-600/30">MIKROTIK</span>
+                                <span class="text-[9px] font-cyber px-2 py-1 bg-red-600/10 text-red-500 border border-red-600/30">SCRIPT</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Footer -->
+        <footer class="py-20 px-6 border-t border-red-950 bg-black text-center">
+            <div class="max-w-6xl mx-auto">
+                <div class="text-red-600 font-cyber font-bold text-3xl mb-6 tracking-tighter">
+                    CYBER<span class="text-white">DEV_</span>
+                </div>
+                <p class="text-gray-500 font-cyber text-[10px] tracking-[0.5em] mb-10 uppercase">Built for the future by Don Augusto Primo</p>
+                <div class="flex justify-center gap-10">
+                    <a href="https://www.instagram.com/escapenohesi/" target="_blank" class="text-red-800 hover:text-red-500 transition-colors">IG</a>
+                    <a href="#" class="text-red-800 hover:text-red-500 transition-colors">GH</a>
+                    <a href="#" class="text-red-800 hover:text-red-500 transition-colors">LN</a>
+                </div>
+            </div>
+        </footer>
+    </div>
+
+    <script>
+        // Logika Animasi Bintang
+        const canvas = document.getElementById('canvas-bg');
+        const ctx = canvas.getContext('2d');
+
+        let width, height, stars = [], fallingStars = [];
+
+        function init() {
+            width = canvas.width = window.innerWidth;
+            height = canvas.height = window.innerHeight;
+            stars = [];
+            fallingStars = [];
+
+            // Bintang Statis di Latar Belakang
+            for (let i = 0; i < 150; i++) {
+                stars.push({
+                    x: Math.random() * width,
+                    y: Math.random() * height,
+                    size: Math.random() * 1.5,
+                    opacity: Math.random()
+                });
+            }
+        }
+
+        function createFallingStar() {
+            fallingStars.push({
+                x: Math.random() * width,
+                y: -20,
+                length: Math.random() * 80 + 20,
+                speed: Math.random() * 10 + 5,
+                opacity: 1
+            });
+        }
+
+        function draw() {
+            ctx.clearRect(0, 0, width, height);
+
+            // Gambar Bintang Statis
+            stars.forEach(star => {
+                ctx.fillStyle = `rgba(255, 255, 255, ${star.opacity})`;
+                ctx.beginPath();
+                ctx.arc(star.x, star.y, star.size, 0, Math.PI * 2);
+                ctx.fill();
+            });
+
+            // Gambar Bintang Jatuh (Warna Merah Futuristik)
+            fallingStars.forEach((fs, index) => {
+                ctx.strokeStyle = `rgba(220, 38, 38, ${fs.opacity})`;
+                ctx.lineWidth = 2;
+                ctx.beginPath();
+                ctx.moveTo(fs.x, fs.y);
+                ctx.lineTo(fs.x - fs.length * 0.5, fs.y + fs.length);
+                ctx.stroke();
+
+                fs.x -= fs.speed * 0.5;
+                fs.y += fs.speed;
+                fs.opacity -= 0.01;
+
+                if (fs.opacity <= 0 || fs.y > height) {
+                    fallingStars.splice(index, 1);
+                }
+            });
+
+            if (Math.random() < 0.03) createFallingStar();
+
+            requestAnimationFrame(draw);
+        }
+
+        window.addEventListener('resize', init);
+        init();
+        draw();
+    </script>
+</body>
+</html>
